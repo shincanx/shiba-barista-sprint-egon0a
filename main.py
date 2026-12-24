@@ -39,25 +39,18 @@ def entry_image_path() -> Path:
     return Path(__file__).resolve().parent / "shiba-barista.png"
 
 
-def output_directory() -> Path:
-    """Return the harness output folder, falling back to ./output locally."""
-    named = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    return Path(named) if named else Path("output")
-
-
 def main() -> None:
     source = entry_image_path()
     if not source.is_file():
         raise FileNotFoundError(f"missing artwork beside main.py: {source}")
-    destination_dir = output_directory()
-    destination_dir.mkdir(parents=True, exist_ok=True)
+    os.makedirs(os.environ['MAKEFUN_OUTPUT_DIR'], exist_ok=True)
     # The gate caps the picture at one mebibyte; refuse to ship a file
     # that would be judged invalid instead of failing silently downstream.
     if source.stat().st_size > 1024 * 1024:
         raise ValueError("artwork exceeds the 1 MiB entry gate")
-    destination = destination_dir / "entry.png"
+    destination = os.path.join(os.environ['MAKEFUN_OUTPUT_DIR'], "entry.png")
     shutil.copyfile(source, destination)
-    print(f"wrote {destination} ({destination.stat().st_size} bytes)")
+    print(f"wrote {destination} ({os.path.getsize(destination)} bytes)")
 
 
 if __name__ == "__main__":
